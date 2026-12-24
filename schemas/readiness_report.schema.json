@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Readiness report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision",
+    "previous_release_identifier",
+    "current_release_identifier",
+    "checked_at",
+    "listing_captured_at",
+    "items",
+    "feature_schema_compatibility",
+    "rollout_findings",
+    "warnings",
+    "limit_statement"
+  ],
+  "properties": {
+    "decision": {
+      "enum": [
+        "rollback_provable",
+        "rollback_not_provable"
+      ]
+    },
+    "previous_release_identifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "current_release_identifier": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checked_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "listing_captured_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "reference",
+          "recorded_hash",
+          "listed_hash",
+          "result",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "model",
+              "container_image",
+              "feature_schema",
+              "preprocessing_artifact",
+              "configuration",
+              "data_snapshot",
+              "dependency"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "listed_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "enum": [
+              "verified",
+              "missing",
+              "changed",
+              "hash_not_listed",
+              "no_immutable_snapshot",
+              "image_reference_disagrees"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "feature_schema_compatibility": {
+      "enum": [
+        "compatible",
+        "incompatible",
+        "not_checked"
+      ]
+    },
+    "rollout_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "step"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "rollout_plan_empty",
+              "canary_step_without_rollback_target",
+              "rollback_target_not_previous_release",
+              "rollout_traffic_decreases"
+            ]
+          },
+          "step": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "listing_is_stale",
+          "listing_from_the_future",
+          "same_release_identifier",
+          "feature_schema_compatibility_not_checked"
+        ]
+      }
+    },
+    "limit_statement": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,111 @@
+Rollback Readiness Checker: Proving That the Previous Release Can Still Be Assembled
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+ABSTRACT
+
+A rollback means returning to the previous working version of a machine learning system after a bad release.
+
+A rollback plan assumes that every part of the previous version is still available, and that assumption is often not checked until an incident.
+
+rollback_readiness_checker is a small open source command line tool, written in Rust, that reads the manifest of the previous release and an offline listing of what is stored, and reports whether each part still exists and still has its recorded hash.
+
+A hash is a fixed-length code computed from data, so that changed data gives a changed code.
+
+The tool proves existence and content, not that the old system loads or behaves well.
+
+THE PROBLEM
+
+A release of a machine learning system is more than a model file.
+
+It includes a container image, which is the packaged runtime, a feature schema that describes the model's inputs, preprocessing files such as fitted scalers, a configuration, a data snapshot and other dependencies.
+
+Any one of these can be deleted or replaced after a newer release goes out.
+
+If the preprocessing file of the old model was removed last month, the first rollback attempt, during an outage, fails.
+
+PRIOR WORK
+
+Before the tool was built, web searches and repository searches were run for an existing free tool.
+
+An article by OneUptime (https://oneuptime.com/blog/post/2026-11-25-rollback-model-release-manifest-weights-code-prompt-data-config/view) treats a versioned release manifest as the unit of rollback and gives a short gate script, which compares the identities that replicas report and does not check that artifacts exist.
+
+docker-lock (https://pkg.go.dev/github.com/dockerlocker/docker-lock) records image digests and reports newer ones, for container images only.
+
+ml-cellar (https://docs.rs/crate/ml-cellar/latest) is a model registry tool whose page describes no rollback check.
+
+No tool was found that checks every dependency of a named previous release against recorded hashes and writes a readiness record.
+
+This finding rests on searches and is held with only medium-low confidence.
+
+METHOD
+
+The input is a release manifest in JavaScript Object Notation (JSON), which names each item with a reference and a SHA-256 hash.
+
+SHA-256 is the Secure Hash Algorithm with a 256-bit result.
+
+The second input is a listing of references and hashes with the time it was captured.
+
+An item is verified only when the listing holds exactly the same reference with exactly the same hash.
+
+Otherwise it is reported as missing, changed, not comparable because no hash was listed, without an immutable snapshot, or contradicting itself when an image reference names another digest than the manifest records.
+
+The feature schema of the previous release is accepted when its hash equals that of the current release, or when the current release declares that it accepts it.
+
+The tool also reads the rollout plan of the current release, and reports a partial traffic step that names no rollback target, a step that names a different target, traffic that decreases from one step to the next, and a plan with no steps.
+
+The rollback is declared provable only when every item is verified, the schema is not incompatible and the plan has no finding.
+
+The decision uses no statistics and no learned weights, so each result can be traced to one visible rule.
+
+EVIDENCE
+
+The record command writes every checked item, the hashes of the three input files, the decision and its own hash.
+
+A new record can store the hash of an earlier one after checking that the earlier record still matches its content, which forms a simple chain.
+
+The chain is not a signature, and it cannot show tampering if the whole chain is replaced.
+
+IMPLEMENTATION
+
+The decision core does no input or output and reads no clock.
+
+Unknown fields, repeated JSON keys and lists written in place of objects are refused, so that a mistake in a manifest is not silently ignored.
+
+An optional feature lets inputs and outputs live in cloud object storage through the open source object_store library.
+
+TESTING
+
+Tests were written against empty function bodies and seen to fail before the code was written.
+
+A later review found four defects, in how lists, error messages, output files and cloud object names were treated, and each was captured as a failing test and then repaired.
+
+With default features 28 tests pass, and with all features and the storage emulators 34 tests pass.
+
+The suite includes tests with stand-in boundaries, tests of real parts, property tests with generated inputs, schema tests and 14 byte-exact conformance cases.
+
+With a listing of 200,000 entries in a file of 23,088,969 bytes, one check took between 0.31 and 0.43 seconds and about 200 megabytes of memory in three runs on a 12th generation Intel Core i7-12700H.
+
+LIMITS
+
+The tool checks what the listing says, so a wrong or old listing gives a wrong answer, and an old one only warns.
+
+It does not show that the previous model loads, runs or performs well.
+
+It depends on teams writing release manifests, which many do not do today, and this is its largest practical limit.
+
+References are compared as text, so two spellings of one object do not match.
+
+Cloud storage was tested only against emulators on one Linux computer, writing to Google Cloud Storage was not verified, and no real cloud was contacted.
+
+CONCLUSION
+
+Whether a team can roll back is a question with a checkable part.
+
+Asking it on an ordinary day, with a manifest and a listing, moves the discovery of a missing file from the incident to the release process.
+
+AVAILABILITY
+
+The source code is at https://github.com/ai-university-aiu/rollback-readiness-checker under the Apache License, Version 2.0.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

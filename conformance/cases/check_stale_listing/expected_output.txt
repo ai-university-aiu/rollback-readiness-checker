@@ -1,0 +1,14 @@
+decision: rollback_provable
+previous release: model-7
+checked at: 2027-02-01T00:00:00Z
+listing captured at: 2026-12-24T09:00:00Z
+verified: model store/model-7.onnx
+verified: container_image registry.test/serve:7
+verified: feature_schema store/features-7.json
+verified: preprocessing_artifact store/scaler-7.pkl
+verified: configuration store/config-7.json
+verified: data_snapshot store/snapshot-7
+verified: dependency store/tokenizer-7.json
+feature schema compatibility: compatible
+warning: listing_is_stale
+Existence and hashes are checked against the supplied listing, loadability is not checked.

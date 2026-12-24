@@ -1,0 +1,11 @@
+check
+--previous
+release_old.json
+--current
+release_new.json
+--listing
+listing_changed_model.json
+--as_of
+2026-12-24T12:00:00Z
+--output_format
+text

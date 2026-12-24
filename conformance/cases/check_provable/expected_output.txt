@@ -1,0 +1,76 @@
+{
+  "checked_at": "2026-12-24T12:00:00Z",
+  "current_release_identifier": "model-8",
+  "decision": "rollback_provable",
+  "feature_schema_compatibility": "compatible",
+  "items": [
+    {
+      "kind": "model",
+      "listed_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": null,
+      "reason": null,
+      "recorded_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reference": "store/model-7.onnx",
+      "result": "verified"
+    },
+    {
+      "kind": "container_image",
+      "listed_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "name": null,
+      "reason": null,
+      "recorded_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reference": "registry.test/serve:7",
+      "result": "verified"
+    },
+    {
+      "kind": "feature_schema",
+      "listed_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "name": null,
+      "reason": null,
+      "recorded_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "reference": "store/features-7.json",
+      "result": "verified"
+    },
+    {
+      "kind": "preprocessing_artifact",
+      "listed_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "name": "scaler",
+      "reason": null,
+      "recorded_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "reference": "store/scaler-7.pkl",
+      "result": "verified"
+    },
+    {
+      "kind": "configuration",
+      "listed_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "name": null,
+      "reason": null,
+      "recorded_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "reference": "store/config-7.json",
+      "result": "verified"
+    },
+    {
+      "kind": "data_snapshot",
+      "listed_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "name": null,
+      "reason": null,
+      "recorded_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "reference": "store/snapshot-7",
+      "result": "verified"
+    },
+    {
+      "kind": "dependency",
+      "listed_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "tokenizer",
+      "reason": null,
+      "recorded_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "reference": "store/tokenizer-7.json",
+      "result": "verified"
+    }
+  ],
+  "limit_statement": "Existence and hashes are checked against the supplied listing, loadability is not checked.",
+  "listing_captured_at": "2026-12-24T09:00:00Z",
+  "previous_release_identifier": "model-7",
+  "rollout_findings": [],
+  "warnings": []
+}
