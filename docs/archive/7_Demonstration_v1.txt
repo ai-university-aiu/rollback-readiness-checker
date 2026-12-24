@@ -1,0 +1,29 @@
+Repository: rollback-readiness-checker - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This is a plan, and nothing has been demonstrated yet.
+
+THE STORY
+
+A team wants to know on a calm afternoon whether it could roll back from release model-8 to release model-7.
+
+STEP ONE
+
+Run check_schema on the manifest of model-7 and see exit code 0.
+
+STEP TWO
+
+Run check with a listing that holds every item and see rollback_provable and exit code 0.
+
+STEP THREE
+
+Remove the preprocessing file from the listing, run check again, and see that the file is named as missing and the exit code is 1.
+
+STEP FOUR
+
+Run record to write readiness.json, then run record again with --previous_record to show the hash chain.
+
+WHAT THE AUDIENCE SHOULD REMEMBER
+
+A rollback plan is only as good as the files it still has, and this check proves existence and hashes but not that the old model loads.

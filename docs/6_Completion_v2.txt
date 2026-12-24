@@ -1,0 +1,51 @@
+Repository: rollback-readiness-checker - Version 2 - 2026-12-24
+
+COMPLETION
+
+Version 0.1.0 is built and tested on one Linux computer.
+
+WHAT IS BUILT
+
+• The commands check, record and check_schema, with exit codes 0 to 4 as specified.
+
+• The folded-in rollout plan check, which awaits the Owner's confirmation.
+
+• Four published JSON schemas and 14 byte-exact conformance cases.
+
+• The optional cloud_storage feature for gs://, s3:// and abfss:// locations.
+
+• The scientific paper in the paper folder, which has not been submitted anywhere.
+
+MEASURED RESULTS
+
+• cargo test with default features ran 28 tests and all passed.
+
+• EMULATOR_TESTS=1 cargo test --all-features ran 34 tests and all passed.
+
+• cargo clippy --all-targets --all-features reported no warnings.
+
+• The comment check read 1,176 code lines in src and tests and found none without an English Readable Code comment.
+
+• With a listing of 200,000 entries (23,088,969 bytes), check took 0.31 to 0.43 seconds and about 200 megabytes of memory in three runs on a 12th generation Intel Core i7-12700H.
+
+PLATFORMS AND HOW FULLY THEY WERE TESTED
+
+• Local files on Linux: tested.
+
+• Amazon S3: reading and writing tested against the emulator moto only.
+
+• Azure Blob Storage: reading and writing tested against the emulator Azurite only, through the blob interface and not the data lake interface.
+
+• Google Cloud Storage: reading tested against the emulator fake-gcs-server only, and that emulator refuses the upload, so writing is not tested successfully anywhere.
+
+• No real cloud was contacted.
+
+• macOS and Windows: not tested.
+
+NOT DONE
+
+• Libraries for other programming languages.
+
+• Signatures, and any command that makes a listing.
+
+• Test coverage was not measured.

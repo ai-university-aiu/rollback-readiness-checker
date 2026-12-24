@@ -1,0 +1,167 @@
+Repository: rollback-readiness-checker - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the logic of every command in English Readable Code (ERC), a notation that expresses logic as structured English sentences.
+
+Every function name begins with the name of the module that owns it.
+
+THE DISPATCHER
+
+Define a function called command_line_execute with parameters arguments, storage and clock that performs the following operations:
+
+Call the function command_line_parse with parameter arguments and store the result in request.
+
+If request is a usage error, then return exit code two to the calling function.
+
+If the command is equal to check_schema, then call the function command_line_run_check_schema and return its result to the calling function.
+
+Else if the command is equal to check, then call the function command_line_run_check and return its result to the calling function.
+
+Otherwise, call the function command_line_run_record and return its result to the calling function.
+
+End the function definition.
+
+READING A DOCUMENT
+
+Define a function called strict_json_parse with parameter bytes that performs the following operations:
+
+Parse bytes as JSON while keeping the set of keys of every object.
+
+If a key repeats inside one object, then return a schema error that names the key to the calling function.
+
+If the bytes are not JSON, then return an unreadable input error to the calling function.
+
+Return the parsed value to the calling function.
+
+End the function definition.
+
+Define a function called release_manifest_from_value with parameter value that performs the following operations:
+
+Convert value into a release manifest, refusing unknown and missing fields.
+
+If any hash is not written as sha256 followed by 64 lowercase hexadecimal characters, then return a schema error to the calling function.
+
+If two artifacts, dependencies or steps share a name, then return a schema error to the calling function.
+
+If the data snapshot has neither reference with hash nor a reason, or has both, then return a schema error to the calling function.
+
+Return the release manifest to the calling function.
+
+End the function definition.
+
+Define a function called artifact_listing_from_value with parameter value that performs the following operations:
+
+Convert value into a listing, refusing unknown and missing fields.
+
+If captured_at is not a valid time, or two entries share a reference, or there are too many entries, then return a schema error to the calling function.
+
+Return the listing as a map from reference to optional hash to the calling function.
+
+End the function definition.
+
+CHECKING ONE ITEM
+
+Define a function called readiness_check_item with parameters item and listing that performs the following operations:
+
+If listing has no entry for the reference of item, then return missing to the calling function.
+
+If the entry has no hash, then return hash_not_listed to the calling function.
+
+If the listed hash differs from the recorded hash, then return changed to the calling function.
+
+If item is the container image and its reference carries a digest that differs from the recorded digest, then return image_reference_disagrees to the calling function.
+
+Return verified to the calling function.
+
+End the function definition.
+
+THE DECISION
+
+Define a function called readiness_check_evaluate with parameters previous, current, listing, as_of and maximum_age_days that performs the following operations:
+
+Create a list variable called item_results with initial value empty list.
+
+For each item in the previous manifest, in the order model, container image, feature schema, preprocessing artifacts, configuration, data snapshot and dependencies, add the result of readiness_check_item to the end of item_results.
+
+If the data snapshot states that no immutable copy exists, then its result is no_immutable_snapshot.
+
+If current is absent, then set compatibility to not_checked.
+
+Else if the previous feature schema hash equals the current one or is in the accepted list of current, then set compatibility to compatible.
+
+Otherwise, set compatibility to incompatible.
+
+Call the function rollout_lint_findings with parameters current and the previous release identifier and store the result in rollout_findings.
+
+Compute the warnings from captured_at, as_of, maximum_age_days and the two release identifiers.
+
+If every item result is verified and compatibility is not incompatible and rollout_findings is empty, then set decision to rollback_provable.
+
+Otherwise, set decision to rollback_not_provable.
+
+Return the report to the calling function.
+
+End the function definition.
+
+THE ROLLOUT CHECK
+
+Define a function called rollout_lint_findings with parameters current and previous_identifier that performs the following operations:
+
+If current has no rollout plan, then return an empty list to the calling function.
+
+If the plan has no steps, then return one rollout_plan_empty finding to the calling function.
+
+For each step in the plan, perform the following operations:
+
+If the step is below 100 percent and names no target, then add canary_step_without_rollback_target to findings.
+
+If the step names a target that differs from previous_identifier, then add rollback_target_not_previous_release to findings.
+
+If the step sends less traffic than the step before, then add rollout_traffic_decreases to findings.
+
+End the loop.
+
+Return findings to the calling function.
+
+End the function definition.
+
+THE RECORD
+
+Define a function called readiness_record_build with parameters report, input hashes and previous_record that performs the following operations:
+
+If previous_record is present, then recompute its record hash, and if it differs from the stored one, then return a schema error to the calling function.
+
+Assemble the record with keys in sorted order.
+
+Compute record_hash from the canonical bytes of the record without record_hash.
+
+Return the record to the calling function.
+
+End the function definition.
+
+THE COMMANDS
+
+Define a function called command_line_run_check with parameter request that performs the following operations:
+
+Read and parse the previous manifest, the current manifest and the listing, and on any error return its exit code.
+
+Evaluate readiness and print the report in the chosen format.
+
+If the decision is rollback_provable, then return exit code zero to the calling function.
+
+Otherwise, return exit code one to the calling function.
+
+End the function definition.
+
+Define a function called command_line_run_record with parameter request that performs the following operations:
+
+If the output location equals any input location, then return exit code two to the calling function.
+
+Read and parse the inputs, evaluate readiness and build the record.
+
+Write the record to the output location, and if writing fails, then return exit code three to the calling function.
+
+Return exit code zero when the decision is rollback_provable and one otherwise.
+
+End the function definition.

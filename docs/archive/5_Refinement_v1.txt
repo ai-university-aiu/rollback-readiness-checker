@@ -1,0 +1,49 @@
+Repository: rollback-readiness-checker - Version 1 - 2026-12-24
+
+REFINEMENT
+
+This document plans the testing and records what testing teaches.
+
+Test-driven development means writing a test, seeing it fail, and then writing the code that makes it pass.
+
+THE TWO SCHOOLS
+
+The London School tests how parts work together by putting stand-ins in place of the boundaries.
+
+It is used for command_line, with a recording storage stand-in and a fixed clock, to prove that no output is written when an input is bad, that the output never replaces an input, and that a write failure gives exit code 3.
+
+The Chicago School tests real parts through their results.
+
+It is used for strict_json, time_stamp, release_manifest, artifact_listing, rollout_lint, readiness_check and readiness_record.
+
+OTHER TESTS
+
+• Property tests, which try many generated inputs: removing or changing any listed item makes the rollback not provable, listing order does not change the result, and no random bytes crash the program.
+
+• Conformance cases: fixed command lines with expected bytes and exit codes.
+
+• Schema tests: the sample inputs and the outputs satisfy the published JSON schemas.
+
+• Emulator tests: the cloud adapters against local look-alikes of cloud storage, run only when EMULATOR_TESTS=1.
+
+An emulator is a local program that imitates a cloud service.
+
+EDGE CASES
+
+• A repeated JSON key.
+
+• A hash in upper case or of the wrong length.
+
+• A listing entry without a hash.
+
+• An image reference whose own digest disagrees.
+
+• A data snapshot with no immutable copy.
+
+• A listing from the future or older than the limit.
+
+• An output path equal to an input path.
+
+RESULTS OF REFINEMENT
+
+None yet, because nothing is built.

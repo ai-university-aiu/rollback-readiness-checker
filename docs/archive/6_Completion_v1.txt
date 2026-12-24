@@ -1,0 +1,21 @@
+Repository: rollback-readiness-checker - Version 1 - 2026-12-24
+
+COMPLETION
+
+Nothing is built yet.
+
+No code, test, schema or paper exists at the time of this version.
+
+No platform has been tested.
+
+DONE WHEN
+
+• cargo test passes with default and all features.
+
+• cargo clippy reports no warnings, where clippy is Rust's code checker.
+
+• Every code line has an English Readable Code comment above it.
+
+• The README, schemas, conformance cases and paper exist and say what the tool really does.
+
+• The repository ai-university-aiu/rollback-readiness-checker is public.

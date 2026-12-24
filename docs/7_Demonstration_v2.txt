@@ -1,0 +1,31 @@
+Repository: rollback-readiness-checker - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+The steps below can be run with the sample files in conformance/inputs, and the conformance suite checks the first three of them byte for byte.
+
+No demonstration has been given to an audience.
+
+THE STORY
+
+A team wants to know on a calm afternoon whether it could roll back from release model-8 to release model-7.
+
+STEP ONE
+
+Run check_schema --previous release_old.json and see exit code 0.
+
+STEP TWO
+
+Run check --previous release_old.json --current release_new.json --listing artifact_listing.json --as_of 2026-12-24T12:00:00Z and see rollback_provable and exit code 0.
+
+STEP THREE
+
+Run the same command with listing_without_scaler.json and see that store/scaler-7.pkl is named as missing and the exit code is 1.
+
+STEP FOUR
+
+Run record to write readiness.json, then run record again with --previous_record to show the hash chain.
+
+WHAT THE AUDIENCE SHOULD REMEMBER
+
+A rollback plan is only as good as the files it still has, and this check proves existence and hashes but not that the old model loads.

@@ -1,0 +1,73 @@
+Repository: rollback-readiness-checker - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+One Rust crate holds a library and a command-line program.
+
+A crate is Rust's word for a package of code.
+
+The license is Apache-2.0 and no code is shared with any other tool.
+
+MODULES
+
+• strict_json - parses JSON and refuses repeated keys.
+
+• time_stamp - reads and writes UTC times and computes ages.
+
+• release_manifest - the manifest type and its rules.
+
+• artifact_listing - the listing type and its rules.
+
+• rollout_lint - the folded-in rollout plan check.
+
+• readiness_check - the pure decision.
+
+• readiness_record - the record, canonical form, hashes and chain.
+
+• report_writer - JSON and text output.
+
+• storage_adapter - the reading and writing boundary and the local implementation.
+
+• cloud_storage - gs://, s3:// and abfss:// behind the cargo feature cloud_storage.
+
+• command_line - arguments, exit codes and wiring.
+
+A cargo feature is an optional part that is compiled only when asked for.
+
+DATA FLOW
+
+The command line reads bytes through the storage adapter, the parsers turn bytes into typed values, readiness_check decides, and report_writer or readiness_record writes the answer.
+
+The decision core does no input or output and reads no clock, so it gives the same answer everywhere.
+
+BOUNDARIES THAT TESTS REPLACE
+
+• Storage, a trait with read and write.
+
+• Clock, a trait that returns the current time.
+
+A trait is a Rust list of functions that different types can supply.
+
+PORTABILITY
+
+Listings are plain files, so the check needs no cloud.
+
+The cloud_storage feature only lets the input and output files live in object storage, using the open source object_store library.
+
+The build without the feature contains none of that code and answers a cloud address with exit code 3.
+
+LANGUAGE REACH
+
+Tier one is the command line with JSON and published JSON schemas in the schemas folder, and a byte-exact conformance suite in the conformance folder.
+
+Libraries for other languages are not part of version 0.1.0.
+
+SECURITY
+
+Input files are data only and nothing in them is executed or fetched.
+
+References are compared as text and are never opened.
+
+Size and entry limits stop very large inputs.
+
+The hash chain detects an edited earlier record only when the chain is kept, and it is not a signature.

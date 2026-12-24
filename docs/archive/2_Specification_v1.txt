@@ -1,0 +1,157 @@
+Repository: rollback-readiness-checker - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of rollback-readiness-checker.
+
+JSON means JavaScript Object Notation, a plain text format for structured data.
+
+SHA-256 is the Secure Hash Algorithm with a 256-bit result, and every hash in this tool is written as sha256: followed by 64 lowercase hexadecimal characters.
+
+COMMANDS
+
+• rollback_readiness_checker check --previous LOCATION --current LOCATION --listing LOCATION [--as_of TIME] [--maximum_listing_age_days NUMBER] [--output_format json or text]
+
+• rollback_readiness_checker record --previous LOCATION --listing LOCATION --output LOCATION [--current LOCATION] [--previous_record LOCATION] [--as_of TIME] [--maximum_listing_age_days NUMBER]
+
+• rollback_readiness_checker check_schema --previous LOCATION
+
+A location is a local path or a gs://, s3:// or abfss:// address.
+
+TIME is written as YYYY-MM-DDTHH:MM:SSZ in Coordinated Universal Time (UTC), and the computer clock is used when it is absent.
+
+EXIT CODES
+
+• 0 - rollback provable, or for check_schema a valid manifest.
+
+• 1 - a finding: a dependency is missing, changed or unverifiable, the schema is not compatible, or the rollout plan has a defect.
+
+• 2 - usage, configuration or schema error, including a repeated JSON key.
+
+• 3 - an input cannot be read, is not JSON, is over its size limit, or the output cannot be written.
+
+• 4 - internal error.
+
+RELEASE MANIFEST
+
+• manifest_version is the number 1.
+
+• release_identifier is a non-empty string.
+
+• model is an object with reference and hash.
+
+• container_image is an object with reference and digest.
+
+• feature_schema is an object with reference and hash.
+
+• preprocessing_artifacts is a list of objects with name, reference and hash, and may be empty.
+
+• configuration is an object with reference and hash.
+
+• data_snapshot is either an object with reference and hash, or an object with only no_immutable_snapshot_reason.
+
+• dependencies is a list of objects with name, reference and hash, and may be empty.
+
+• accepted_feature_schema_hashes is an optional list of hashes of other feature schemas that the serving setup of this release also accepts.
+
+• rollout_plan is an optional object with steps, each having name, traffic_percent from 0 to 100, and an optional rollback_target.
+
+An unknown field is a schema error, so that a misspelled field is never silently ignored.
+
+Two preprocessing artifacts, two dependencies or two rollout steps may not share a name.
+
+ARTIFACT LISTING
+
+• listing_version is the number 1.
+
+• captured_at is the time the listing was made.
+
+• entries is a list of objects with reference and an optional hash.
+
+Two entries may not share a reference.
+
+A reference resolves when an entry has exactly the same reference text, with no rewriting.
+
+RESULTS FOR ONE ITEM
+
+• verified - the reference resolves and the listed hash equals the recorded hash.
+
+• missing - no entry has the reference.
+
+• changed - the listed hash differs from the recorded hash.
+
+• hash_not_listed - the entry has no hash, so nothing can be compared.
+
+• no_immutable_snapshot - the manifest states that no immutable data snapshot exists.
+
+• image_reference_disagrees - the image reference itself carries a sha256 digest that differs from the recorded digest.
+
+Only verified is a pass.
+
+FEATURE SCHEMA COMPATIBILITY
+
+The previous release is compatible when its feature schema hash equals the current release's feature schema hash, or appears in the current release's accepted_feature_schema_hashes.
+
+The result is compatible, incompatible, or not_checked when record is run without --current.
+
+ROLLOUT PLAN CHECK
+
+This check is folded in from rollout_plan_linter and awaits the Owner's confirmation.
+
+It reads the rollout_plan of the current manifest, when there is one.
+
+• rollout_plan_empty - the plan has no steps.
+
+• canary_step_without_rollback_target - a step below 100 percent names no rollback_target.
+
+• rollback_target_not_previous_release - a step names a target other than the previous release_identifier.
+
+• rollout_traffic_decreases - a step sends less traffic than the step before it.
+
+DECISION
+
+The decision is rollback_provable only when every item is verified, compatibility is not incompatible, and there is no rollout finding.
+
+Otherwise it is rollback_not_provable.
+
+The report always carries the sentence: Existence and hashes are checked against the supplied listing, loadability is not checked.
+
+WARNINGS
+
+• listing_is_stale - the listing is older than the age limit, default 7 days.
+
+• listing_from_the_future - captured_at is later than the stated time.
+
+• same_release_identifier - the previous and current manifests have the same release_identifier.
+
+Warnings never change the exit code.
+
+READINESS RECORD
+
+The record holds record_version, tool_version, checked_at, previous_release_identifier, current_release_identifier or null, the SHA-256 of the previous manifest, current manifest and listing bytes, listing_captured_at, every item result with recorded and listed hashes, feature_schema_compatibility, rollout findings, warnings, decision, the limit sentence, previous_record_hash or null, and record_hash.
+
+record_hash is the SHA-256 of the record written in canonical form without record_hash.
+
+Canonical form here means JSON with keys in sorted order and no extra spaces.
+
+With --previous_record the new record stores that record's record_hash after checking that it matches that record's content, which makes an optional hash chain.
+
+The output location may not be the same as any input location.
+
+LIMITS
+
+• A manifest may hold at most 5 mebibytes, a listing or record at most 32 mebibytes, where a mebibyte is 1,048,576 bytes.
+
+• A listing may hold at most 200,000 entries.
+
+PRIORITY
+
+Must have: check, check_schema, record, the schemas, and the exit codes.
+
+Should have: the optional cloud_storage feature and the hash chain.
+
+Will not have in version 0.1.0: making listings, calling registries, signatures.
+
+SUCCESS MEASURE
+
+A release whose preprocessing file is gone from the listing ends with exit code 1 and names that file.

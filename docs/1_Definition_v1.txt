@@ -1,0 +1,117 @@
+Repository: rollback-readiness-checker - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of rollback-readiness-checker, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+THE ESSENCE IN ONE SENTENCE
+
+rollback-readiness-checker reads the manifest of the previous release and an offline listing of what is stored now, and says whether every item that the previous release needs still exists and still has the recorded hash.
+
+A rollback means going back to the previous working version after a bad release.
+
+A manifest is a file that lists the parts of one release.
+
+A hash is a fixed-length code computed from data, so that changed data gives a changed code.
+
+WHAT IT IS
+
+• A small deterministic command-line program and library written in Rust.
+
+• An existence and hash checker for the model, container image, feature schema, preprocessing artifacts, configuration, data snapshot and other dependencies of one named previous release.
+
+• A writer of a readiness record that lists every checked item and its result.
+
+• A checker that the feature schema of the previous release is accepted by the release that is serving now.
+
+• A checker of the meaning of a rollout plan, namely that every canary step names the previous release as its rollback target (folded in from the thin gap rollout_plan_linter, awaiting the Owner's confirmation).
+
+A canary step is a rollout step that sends only part of the traffic to the new release.
+
+WHAT IT IS NOT
+
+• It does not roll anything back.
+
+• It does not load or run models, so it proves existence and hashes, not loadability.
+
+• It does not call registries, storage services or clouds to discover artifacts.
+
+• It does not create release manifests.
+
+• It does not check signatures or decide who may release.
+
+WHO FEELS THE PAIN
+
+• Site reliability engineers, on-call machine learning engineers and release managers.
+
+THE PROBLEM
+
+Teams say they can roll back, but often nobody checks that everything the old version needs is still there.
+
+For example, the old model is still in the registry but its preprocessing file was deleted last month, so the first rollback attempt, during an outage, fails.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same inputs and the same stated time give the same bytes.
+
+• principle_never_pass_what_was_not_checked - an item that cannot be verified is never counted as verified.
+
+• principle_state_the_limit - the record says plainly that existence is proven and loadability is not.
+
+• principle_offline_first - no network is needed.
+
+• principle_stand_alone - no code is shared with any other tool of the family.
+
+PRIOR-ART RECORD
+
+Prior art means work that already exists and does the same or a similar job.
+
+The record was first made in the proposals stage with five searches, and was rechecked on 2026-12-24.
+
+Searches run on 2026-12-24:
+
+• open source tool verify model rollback target artifacts still exist before rollback CLI
+
+• github rollback readiness checker release manifest verify previous release dependencies resolvable hash
+
+• ML deployment rollback preflight validation previous model version preprocessing artifact missing tool
+
+• "rollback verification" release manifest lockfile check images digests still pullable open source
+
+• CLI "rollback" dry run check model registry artifacts exist hashes match "readiness record" open source Apache MLOps 2026
+
+• GitHub repository searches for rollback readiness, rollback verifier release manifest and rollback preflight artifacts
+
+Pages opened and read:
+
+• https://oneuptime.com/blog/post/2026-11-25-rollback-model-release-manifest-weights-code-prompt-data-config/view - an illustrative script, gate.py, with no stated licence, that checks the manifest digest and the identities that replicas report, and does not check that artifacts exist or hash them.
+
+• https://pkg.go.dev/github.com/dockerlocker/docker-lock - docker-lock, Apache-2.0, version v0.8.11-beta4 published 2025-05-28, whose verify command reports newer image digests than the lockfile records, for images only.
+
+• https://docs.rs/crate/ml-cellar/latest - ml-cellar 0.2.0, published 2026-01-24, a model registry command line tool that describes no rollback check.
+
+Pages that failed to load:
+
+• https://pypi.org/project/trakr/ and https://pypi.org/project/model-mirror-cli/ showed only a site error, so what a search summary said about them is UNVERIFIED.
+
+• https://us.fitgap.com/stack-guides/rollback-readiness-checks-that-prevent-missing-prerequisites-during-incidents answered HTTP 410.
+
+The repository search returned scoring models, dashboards and incident drill kits, judged from their one-line descriptions only (UNVERIFIED beyond that).
+
+VERDICT
+
+NONE FOUND, with medium-low confidence.
+
+No tool was found that checks every dependency of a named previous release against recorded hashes and writes a readiness record.
+
+The absence claim rests on searches and not on a complete registry of tools.
+
+OPEN QUESTIONS FOR THE OWNER, WITH THE DEFAULT TAKEN
+
+• Keep the folded-in rollout plan check? Default: yes, included and awaiting confirmation.
+
+• Should a data snapshot with no immutable copy fail the check? Default: yes, it is a stated limit and not a pass.
+
+• Is feature schema compatibility a matter of equal or declared hashes only? Default: yes, with no structural comparison.
+
+• How old may a listing be before it warns? Default: 7 days, warning only.
