@@ -1,0 +1,11 @@
+check
+--previous
+release_old.json
+--current
+release_new_other_schema.json
+--listing
+artifact_listing.json
+--as_of
+2026-12-24T12:00:00Z
+--output_format
+text

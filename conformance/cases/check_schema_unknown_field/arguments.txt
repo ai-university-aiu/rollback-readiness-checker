@@ -1,0 +1,3 @@
+check_schema
+--previous
+unknown_field.json

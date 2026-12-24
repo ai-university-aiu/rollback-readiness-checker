@@ -1,0 +1,4 @@
+{
+  "release_identifier": "model-7",
+  "valid": true
+}

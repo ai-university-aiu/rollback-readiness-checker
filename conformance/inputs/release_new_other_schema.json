@@ -1,0 +1,51 @@
+{
+  "manifest_version": 1,
+  "release_identifier": "model-8",
+  "model": {
+    "reference": "store/model-8.onnx",
+    "hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "container_image": {
+    "reference": "registry.test/serve:7",
+    "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "feature_schema": {
+    "reference": "store/features-8.json",
+    "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "preprocessing_artifacts": [
+    {
+      "name": "scaler",
+      "reference": "store/scaler-7.pkl",
+      "hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "configuration": {
+    "reference": "store/config-7.json",
+    "hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "data_snapshot": {
+    "reference": "store/snapshot-7",
+    "hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "dependencies": [
+    {
+      "name": "tokenizer",
+      "reference": "store/tokenizer-7.json",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "rollout_plan": {
+    "steps": [
+      {
+        "name": "canary",
+        "traffic_percent": 5,
+        "rollback_target": "model-7"
+      },
+      {
+        "name": "all",
+        "traffic_percent": 100
+      }
+    ]
+  }
+}

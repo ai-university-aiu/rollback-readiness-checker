@@ -1,0 +1,11 @@
+check
+--previous
+release_old.json
+--current
+release_new.json
+--listing
+artifact_listing.json
+--as_of
+2027-02-01T00:00:00Z
+--output_format
+text

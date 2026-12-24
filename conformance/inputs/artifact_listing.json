@@ -1,0 +1,34 @@
+{
+  "listing_version": 1,
+  "captured_at": "2026-12-24T09:00:00Z",
+  "entries": [
+    {
+      "reference": "store/model-7.onnx",
+      "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "reference": "registry.test/serve:7",
+      "hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "reference": "store/features-7.json",
+      "hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "reference": "store/scaler-7.pkl",
+      "hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "reference": "store/config-7.json",
+      "hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "reference": "store/snapshot-7",
+      "hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "reference": "store/tokenizer-7.json",
+      "hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ]
+}
